@@ -1,4 +1,5 @@
 from pydantic import BaseModel
+from typing import List
 
 class TodoCreate(BaseModel):
     title: str
@@ -10,9 +11,15 @@ class TodoUpdate(BaseModel):
     completed: bool | None = None
 
 
-class TodoOut(BaseModel):
+class TodoOut(TodoCreate):
     id:int
     completed: bool
 
     class Config:
         from_attributes=True
+
+class PaginatedTodo(BaseModel):
+    total: int
+    skip: int
+    limit: int
+    data: List[TodoOut]
