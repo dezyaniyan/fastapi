@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from database import get_db
-from todo_schema import TodoCreate, TodoOut,PaginatedTodo
-from todo_crud import create_todo, get_all_todos,get_todo
+from todo_schema import TodoCreate, TodoOut, PaginatedTodo, TodoUpdate
+from todo_crud import create_todo, get_all_todos,get_todo,update_todo
 from todo_model import Todo
 
 router = APIRouter(prefix="/todos", tags=["todos"])
@@ -32,4 +32,12 @@ async def get_todo_route(todo_id:int, db: Session = Depends(get_db)):
     if not todo :
         raise HTTPException(status_code=404,detail='این مقدار وجود ندارد')
     return todo
+
+@router.put("/{todo_id}", response_model=TodoOut)
+async def update_todo_route(todo_id:int,todo_in:TodoUpdate, db: Session = Depends(get_db)):
+    todo=update_todo(db, todo_id, todo_in)
+    if not todo:
+        raise HTTPException(status_code=404,detail='این مقدار وجود ندارد')
+    return todo
+
 
